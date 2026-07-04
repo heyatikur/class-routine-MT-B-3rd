@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Class Routine — Semester 3, Group B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#132A45;
+    --navy-2:#1D3E63;
+    --blue-line: rgba(255,255,255,0.09);
+    --paper:#F4F7FA;
+    --card:#FFFFFF;
+    --ink:#152238;
+    --muted:#5B6B82;
+    --amber:#E8A33D;
+    --amber-deep:#8A5A15;
+    --off:#9AA7B8;
+    --ok-bg:#E7F1EA;
+    --ok-ink:#2C6E49;
+
+    --teal:#1D8A6E; --teal-bg:#E4F4EF;
+    --pink:#C23B7A; --pink-bg:#FBEAF1;
+    --purple:#7C5CC7; --purple-bg:#F0EBFB;
+    --blue:#2C74B3; --blue-bg:#E7F0F9;
+    --orange:#C6791A; --orange-bg:#FBF0DD;
+    --coral:#C0472B; --coral-bg:#FAEAE6;
+    --cyan:#1A8FA3; --cyan-bg:#E2F3F6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+  }
+  .hero{
+    background:
+      linear-gradient(var(--navy), var(--navy)),
+      repeating-linear-gradient(0deg, var(--blue-line) 0, var(--blue-line) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(90deg, var(--blue-line) 0, var(--blue-line) 1px, transparent 1px, transparent 28px);
+    color:#EAF1FA;
+    padding:36px 28px 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-40px; top:-40px;
+    width:180px; height:180px;
+    border:2px dashed rgba(255,255,255,0.15);
+    border-radius:50%;
+  }
+  .kicker{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:28px;
+    margin:0 0 6px;
+    line-height:1.2;
+  }
+  .sub{
+    font-size:14px;
+    color:#BFD1E6;
+    margin:0;
+  }
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:10px;
+    margin-top:18px;
+  }
+  .meta-chip{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    padding:6px 12px;
+    border-radius:20px;
+    color:#DCE7F5;
+  }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    padding:18px 28px 0;
+    overflow-x:auto;
+    background:var(--paper);
+  }
+  .tab{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:10px 18px;
+    border-radius:10px 10px 0 0;
+    background:#E4EAF1;
+    color:var(--muted);
+    cursor:pointer;
+    border:none;
+    white-space:nowrap;
+  }
+  .tab.active{
+    background:var(--card);
+    color:var(--navy);
+    box-shadow:0 -2px 0 var(--amber) inset;
+  }
+
+  .day-panel{
+    display:none;
+    padding:24px 28px 40px;
+    background:var(--card);
+  }
+  .day-panel.active{display:block;}
+
+  .timeline{
+    position:relative;
+    padding-left:78px;
+  }
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left:64px; top:6px; bottom:6px;
+    width:2px;
+    background:repeating-linear-gradient(0deg, var(--off) 0, var(--off) 4px, transparent 4px, transparent 9px);
+  }
+  .slot{
+    position:relative;
+    margin-bottom:14px;
+  }
+  .slot-time{
+    position:absolute;
+    left:-78px; top:14px;
+    width:66px;
+    text-align:right;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.35;
+  }
+  .slot-dot{
+    position:absolute;
+    left:-40px; top:20px;
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--navy-2);
+    border:2px solid var(--card);
+    box-shadow:0 0 0 1px var(--off);
+  }
+  .block{
+    background:var(--paper);
+    border:1px solid #E1E7EE;
+    border-left:4px solid var(--navy-2);
+    border-radius:10px;
+    padding:12px 16px;
+  }
+  .block.c-teal{ border-left-color:var(--teal); background:var(--teal-bg); }
+  .block.c-pink{ border-left-color:var(--pink); background:var(--pink-bg); }
+  .block.c-purple{ border-left-color:var(--purple); background:var(--purple-bg); }
+  .block.c-blue{ border-left-color:var(--blue); background:var(--blue-bg); }
+  .block.c-orange{ border-left-color:var(--orange); background:var(--orange-bg); }
+  .block.c-coral{ border-left-color:var(--coral); background:var(--coral-bg); }
+  .block.c-cyan{ border-left-color:var(--cyan); background:var(--cyan-bg); }
+  .block.free{
+    background:transparent;
+    border:1px dashed #D6DEE8;
+    border-left:1px dashed #D6DEE8;
+    color:var(--off);
+    font-size:12px;
+    padding:10px 16px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .block-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .subj-name{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--navy);
+    margin:0 0 4px;
+  }
+  .subj-code{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+    background:#E9EEF3;
+    padding:2px 7px;
+    border-radius:5px;
+  }
+  .subj-code.c-teal{ color:var(--teal); background:#D3EDE3; }
+  .subj-code.c-pink{ color:var(--pink); background:#F6D9E7; }
+  .subj-code.c-purple{ color:var(--purple); background:#E4DAF6; }
+  .subj-code.c-blue{ color:var(--blue); background:#D6E6F4; }
+  .subj-code.c-orange{ color:var(--orange); background:#F7E4BE; }
+  .subj-code.c-coral{ color:var(--coral); background:#F5D8D1; }
+  .subj-code.c-cyan{ color:var(--cyan); background:#CDECF1; }
+  .room-badge{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--amber-deep);
+    background:#FBF0DD;
+    padding:3px 9px;
+    border-radius:6px;
+    white-space:nowrap;
+  }
+  .teacher-line{
+    display:flex; align-items:center; gap:8px;
+    margin-top:8px; padding-top:8px;
+    border-top:1px dashed #E1E7EE;
+  }
+  .avatar{
+    width:26px; height:26px; border-radius:50%;
+    background:var(--navy-2); color:#fff;
+    font-size:11px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif;
+    flex-shrink:0;
+  }
+  .avatar.c-teal{ background:var(--teal); }
+  .avatar.c-pink{ background:var(--pink); }
+  .avatar.c-purple{ background:var(--purple); }
+  .avatar.c-blue{ background:var(--blue); }
+  .avatar.c-orange{ background:var(--orange); }
+  .avatar.c-coral{ background:var(--coral); }
+  .avatar.c-cyan{ background:var(--cyan); }
+  .teacher-name{ font-size:13px; color:var(--ink); font-weight:500; }
+  .teacher-role{ font-size:11px; color:var(--muted); }
+
+  .span-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--muted);
+    margin-left:6px;
+  }
+
+  .directory{
+    background:var(--paper);
+    padding:26px 28px 40px;
+    border-top:8px solid var(--navy);
+  }
+  .directory h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px;
+    color:var(--navy);
+    margin:0 0 4px;
+  }
+  .directory p.note{
+    font-size:13px;
+    color:var(--muted);
+    margin:0 0 18px;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--card);
+    border-radius:10px;
+    overflow:hidden;
+    font-size:13px;
+  }
+  th{
+    text-align:left;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+    padding:10px 14px;
+    background:#EDF1F6;
+  }
+  td{
+    padding:10px 14px;
+    border-top:1px solid #EEF1F5;
+    color:var(--ink);
+  }
+  td.abbr{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--navy-2);
+    font-weight:600;
+  }
+  td.phone{
+    color:var(--off);
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+  }
+  td.phone a{
+    color:var(--navy-2);
+    font-weight:600;
+    text-decoration:none;
+  }
+  td.phone a:hover{ text-decoration:underline; }
+  .designation-pill{
+    font-size:11px;
+    padding:3px 9px;
+    border-radius:20px;
+    background:var(--ok-bg);
+    color:var(--ok-ink);
+  }
+  .designation-pill.part{
+    background:#FBF0DD;
+    color:var(--amber-deep);
+  }
+  @media (max-width:520px){
+    .hero, .tabs, .day-panel, .directory{padding-left:16px;padding-right:16px;}
+    .timeline{padding-left:64px;}
+    .slot-time{left:-64px;width:54px;font-size:10px;}
+    table{font-size:12px;}
+    th,td{padding:8px 8px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <p class="kicker">Dhaka Polytechnic Institute</p>
+  <h1>Class routine — Mechanical Technology</h1>
+  <p class="sub">Diploma in Engineering · Semester 3, Group B · Shift 2nd · Class start: 08 March 2026</p>
+  <div class="meta-row">
+    <span class="meta-chip">Total load: 24</span>
+    <span class="meta-chip">Sunday – Thursday</span>
+    <span class="meta-chip">7 periods / day</span>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="directory">
+  <h2>Teacher directory</h2>
+  <p class="note">Tap a number to call directly. Two numbers are still missing — add them whenever you get them.</p>
+  <table>
+    <tr>
+      <th>Abbr.</th>
+      <th>Teacher</th>
+      <th>Designation</th>
+      <th>Subject</th>
+      <th>Phone</th>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#1D8A6E;">KN</td><td>Kamrun Nahar</td><td><span class="designation-pill">Junior instructor</span></td><td>Social Science (25811)</td><td class="phone"><a href="tel:+8801873506702">01873-506702</a></td>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#C23B7A;">SK</td><td>Shamima Khatun</td><td><span class="designation-pill">Junior instructor</span></td><td>Business Communication (25831)</td><td class="phone"><a href="tel:+8801725088622">+880 1725-088622</a></td>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#7C5CC7;">AKA</td><td>Akhlina Akter</td><td><span class="designation-pill">Junior instructor</span></td><td>Mathematics-3 (25931)</td><td class="phone">— add number —</td>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#2C74B3;">SH</td><td>Sabbir Hossain</td><td><span class="designation-pill">Junior instructor</span></td><td>Mechanical Engineering (27031)</td><td class="phone"><a href="tel:+8801849873896">01849-873896</a></td>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#C6791A;">MTPT-2</td><td>Lamiya Akter Puspo</td><td><span class="designation-pill part">Part time teacher</span></td><td>Machine Shop Practice-2 (27032)</td><td class="phone"><a href="tel:+8801767586886">+880 1767-586886</a></td>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#C0472B;">MM</td><td>Md. Mamun</td><td><span class="designation-pill">Junior instructor</span></td><td>RAC Cycles and Components (27231)</td><td class="phone">— add number —</td>
+    </tr>
+    <tr>
+      <td class="abbr" style="color:#1A8FA3;">CSTPT-1</td><td>Fariha Akter</td><td><span class="designation-pill part">Part time teacher</span></td><td>Computer Office Application (28511)</td><td class="phone"><a href="tel:+8801992012238">01992-012238</a></td>
+    </tr>
+  </table>
+</div>
+
+<script>
+const teachers = {
+  KN: {name:"Kamrun Nahar", role:"Junior instructor", phone:"+8801873506702", color:"teal"},
+  SK: {name:"Shamima Khatun", role:"Junior instructor", phone:"+8801725088622", color:"pink"},
+  AKA: {name:"Akhlina Akter", role:"Junior instructor", phone:null, color:"purple"},
+  SH: {name:"Sabbir Hossain", role:"Junior instructor", phone:"+8801849873896", color:"blue"},
+  "MTPT-2": {name:"Lamiya Akter Puspo", role:"Part time teacher", phone:"+8801767586886", color:"orange"},
+  MM: {name:"Md. Mamun", role:"Junior instructor", phone:null, color:"coral"},
+  "CSTPT-1": {name:"Fariha Akter", role:"Part time teacher", phone:"+8801992012238", color:"cyan"}
+};
+
+const periodTimes = [
+  "1:15\u20132:00","2:00\u20132:45","2:45\u20133:30",
+  "3:30\u20134:15","4:15\u20135:00","5:00\u20135:45","5:45\u20136:30"
+];
+
+function initials(name){
+  return name.split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+}
+
+function block(code, subject, abbr, room, periods){
+  const t = teachers[abbr] || {name:abbr, role:"", color:"blue"};
+  const c = t.color || "blue";
+  const timeLabel = periods.length > 1
+    ? periodTimes[periods[0]-1].split("\u2013")[0] + "\u2013" + periodTimes[periods[periods.length-1]-1].split("\u2013")[1]
+    : periodTimes[periods[0]-1];
+  const phoneHtml = t.phone
+    ? `<a href="tel:${t.phone}" style="font-size:11px;color:var(--muted);text-decoration:none;">${t.phone.replace('+880','+880 ')}</a>`
+    : `<span style="font-size:11px;color:var(--off);">no number yet</span>`;
+  return {periods, html:`
+    <div class="slot">
+      <div class="slot-time">${timeLabel}</div>
+      <div class="slot-dot"></div>
+      <div class="block c-${c}">
+        <div class="block-top">
+          <div>
+            <p class="subj-name">${subject}${periods.length>1?'<span class="span-tag">P'+periods[0]+'\u2013P'+periods[periods.length-1]+'</span>':''}</p>
+            <span class="subj-code c-${c}">${code}</span>
+          </div>
+          <span class="room-badge">Room ${room}</span>
+        </div>
+        <div class="teacher-line">
+          <div class="avatar c-${c}">${initials(t.name)}</div>
+          <div>
+            <div class="teacher-name">${t.name}</div>
+            <div class="teacher-role">${t.role} &middot; ${phoneHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>`};
+}
+
+function freeSlot(p){
+  return {periods:[p], html:`
+    <div class="slot">
+      <div class="slot-time">${periodTimes[p-1]}</div>
+      <div class="slot-dot"></div>
+      <div class="block free">Free period</div>
+    </div>`};
+}
+
+const routine = {
+  Sunday: [
+    freeSlot(1),
+    block("27032","Machine Shop Practice-2","MTPT-2","412",[2]),
+    block("25811","Social Science","KN","412",[3]),
+    block("28511","Computer Office Application","CSTPT-1","302",[4,5]),
+    freeSlot(6), freeSlot(7)
+  ],
+  Monday: [
+    block("27032","Machine Shop Practice-2","MTPT-2","102/A",[1,2]),
+    block("25931","Mathematics-3","AKA","108",[3]),
+    block("27231","RAC Cycles and Components","MM","108",[4]),
+    freeSlot(5), freeSlot(6), freeSlot(7)
+  ],
+  Tuesday: [
+    block("25931","Mathematics-3","AKA","406",[1,2]),
+    block("27031","Mechanical Engineering","SH","401",[3]),
+    freeSlot(4),
+    block("25831","Business Communication","SK","103 (IT)",[5]),
+    block("27231","RAC Cycles and Components","MM","107/A",[6,7])
+  ],
+  Wednesday: [
+    block("28511","Computer Office Application","CSTPT-1","203",[1,2]),
+    block("27231","RAC Cycles and Components","MM","402",[3]),
+    block("25811","Social Science","KN","402",[4]),
+    block("25931","Mathematics-3","AKA","402",[5]),
+    freeSlot(6), freeSlot(7)
+  ],
+  Thursday: [
+    freeSlot(1), freeSlot(2),
+    block("27031","Mechanical Engineering","SH","402",[3]),
+    block("25931","Mathematics-3","AKA","402",[4]),
+    block("25831","Business Communication","SK","402",[5]),
+    block("27032","Machine Shop Practice-2","MTPT-2","102/A",[6,7])
+  ]
+};
+
+const days = Object.keys(routine);
+const bdDayNames = new Date().toLocaleDateString('en-US',{weekday:'long'});
+const tabsEl = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+days.forEach((day, i) => {
+  const tab = document.createElement('button');
+  tab.className = 'tab' + (day === bdDayNames || (!days.includes(bdDayNames) && i===0) ? ' active' : '');
+  tab.textContent = day;
+  tab.onclick = () => selectDay(day);
+  tabsEl.appendChild(tab);
+
+  const panel = document.createElement('div');
+  panel.className = 'day-panel' + (day === bdDayNames || (!days.includes(bdDayNames) && i===0) ? ' active' : '');
+  panel.id = 'panel-' + day;
+  panel.innerHTML = '<div class="timeline">' + routine[day].map(s => s.html).join('') + '</div>';
+  panelsEl.appendChild(panel);
+});
+
+function selectDay(day){
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.textContent === day));
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + day));
+}
+</script>
+</body>
+</html>
